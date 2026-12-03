@@ -41,6 +41,20 @@ css.push('*{overscroll-behavior:auto!important}');
 const addCss=()=>{try{const sh=new CSSStyleSheet();sh.replaceSync(css.join('\n'));document.adoptedStyleSheets=[...document.adoptedStyleSheets,sh];window.__ytmCss='adopted';return}catch(e){window.__ytmCss='style'}
  const st=document.createElement('style');st.id='ytm-css';st.textContent=css.join('\n');(document.head||document.documentElement).appendChild(st);};
 if(css.length){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addCss);else addCss();}
+/* 0.53: velocidad de reproducción con el mando (idea de VacuumTube, MIT; código propio). El modal convierte LB/RB/View en las
+ teclas A/D/P; aquí solo cuentan viendo un vídeo y sin un cuadro de texto activo. 0,25×–2×, P alterna 1× ⇄ última. */
+(()=>{let lastRate=1.5,hideT=null,box=null;
+ const watching=()=>{try{const v=document.querySelector('video');if(!v||!(v.duration>0))return false;const h=location.href;return /\/watch|shorts/.test(h)||!!document.querySelector('ytlr-watch-default.zylon-focus,ytlr-watch-default[focused]')}catch(e){return false}};
+ const typing=()=>{const a=document.activeElement;return !!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable))};
+ const show=(r)=>{try{if(!box){box=document.createElement('div');box.id='ytm-speed';box.style.cssText='position:fixed;top:14px;left:14px;z-index:2147483647;padding:6px 12px;border-radius:14px;background:rgba(14,20,27,.72);color:#fff;font:600 18px/1.2 sans-serif;pointer-events:none;transition:opacity .2s;opacity:0';document.body.appendChild(box)}
+  box.textContent=(r===1?'1×':(Math.round(r*100)/100)+'×');box.style.opacity='1';clearTimeout(hideT);hideT=setTimeout(()=>{box.style.opacity='0'},1400)}catch(e){}};
+ const setRate=(step)=>{const pl=document.querySelector('.html5-video-player');const v=document.querySelector('video');let cur=(pl&&pl.getPlaybackRate)?pl.getPlaybackRate():(v?v.playbackRate:1);let n;
+  if(step===0){if(cur!==1){lastRate=cur;n=1}else n=lastRate}else n=Math.max(0.25,Math.min(2,Math.round((cur+step)*4)/4));
+  if(n!==1)lastRate=n;try{if(pl&&pl.setPlaybackRate)pl.setPlaybackRate(n);else if(v)v.playbackRate=n}catch(e){if(v)v.playbackRate=n}window.__ytmRate=n;show(n);return n};
+ window.__ytmSpeed=setRate;
+ document.addEventListener('keydown',(e)=>{const k=e.keyCode;if(k!==65&&k!==68&&k!==80)return;if(e.ctrlKey||e.altKey||e.metaKey||typing()||!watching())return;
+  setRate(k===80?0:(k===65?-0.25:0.25));e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()},true);
+})();
 /* controles superpuestos DENTRO de la pagina de YouTube (la vista nativa tapa cualquier boton dibujado por Steam) */
 const PATHS={kb:'M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM11 8h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zM7 13H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',close:'M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z',
  expand:'M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z',note:'M9 3v11.2A3.5 3.5 0 1 0 11 17.5V7h5V3z',

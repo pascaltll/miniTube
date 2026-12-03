@@ -26,6 +26,7 @@ Extras: volumen separado de **YouTube** y del **juego** (vía `pactl`), desplaza
 
 - **Minimizar:** deslizar un dedo hacia abajo desde la franja superior del video (≈120 px), o **dos dedos hacia abajo en cualquier punto** del video, o arrastrar hacia abajo desde el marco exterior (≥36 px).
 - **Tocar fuera** del recuadro no minimiza.
+- **Velocidad (ventana, viendo un vídeo):** LB más lento, RB más rápido (pasos de 0,25×, de 0,25× a 2×), View alterna 1× ⇄ la última velocidad.
 - **Tarjeta mini:** arrastrar por el marco para moverla a otra esquina; tocar el botón de ampliar para volver.
 - **Modo mover** (tras cerrar el QAM, unos 7 s, con aro azul): A = play/pausa, B = salir, cruceta = cambiar de esquina, L2/R2 = tamaño, y **arrastrar con el dedo desde cualquier punto de la tarjeta** (el video se oculta mientras dura el modo). Los botones Steam y QAM siguen funcionando.
 - **Scroll de Leanback con el dedo:** las filas horizontales se arreglan al tocar para que el arrastre llegue a la lista principal (`fix_filas`).

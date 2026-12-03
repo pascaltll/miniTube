@@ -26,6 +26,7 @@ Extras: separate **YouTube** and **game** volume (via `pactl`), smooth shift whe
 
 - **Minimize:** swipe one finger down from the top strip of the video (≈120 px), or **two fingers down anywhere** on the video, or drag down from the outer frame (≥36 px).
 - **Mini card:** drag it by its frame to another corner; tap the expand button to come back.
+- **Speed (window, while watching):** LB slower, RB faster (0.25× steps, 0.25×–2×), View toggles 1× ⇄ last speed.
 - **Over a running game (experimental):** the mini only reacts while the QAM is open. With the QAM open, press **Left** from the QAM's main column to focus the mini: D-pad moves it between corners, **A** play/pause, **L1/R1** size, **B** back to the QAM. With the QAM closed it is locked (padlock icon) so touch and gamepad go to the game. With no game running it behaves normally.
 - **X / close** in normal mode ends everything: it pauses audio, destroys the view and stops the daemon. Open the Steam shortcut again to come back.
 - **Leanback scrolling with a finger:** horizontal rows are patched on touch so the drag reaches the main list (`fix_filas`).

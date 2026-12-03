@@ -82,7 +82,7 @@ const Body=(p)=>{
  h('div',{'data-ytm-root':'1',style:__OUTER__},
   h(D.Focusable,{style:{position:'absolute',inset:0,display:'flex',flexDirection:'column'},noFocusRing:true,className:'ytmini-foc',
     onGamepadFocus:async(ev)=>{try{await new Promise(r=>setTimeout(r,1));window.__bvfoc=(window.__bvfoc||0)+1;if(ev.target&&ev.target.classList&&ev.target.classList.contains('ytmini-foc')){ev.detail&&ev.detail.focusedNode&&ev.detail.focusedNode.BChildTakeFocus&&ev.detail.focusedNode.BChildTakeFocus();window.__bvchild=(window.__bvchild||0)+1;}}catch(e){window.__bverr=String(e)}},
-    onGamepadDirection:onDir,onOKButton:()=>press(88),onCancelButton:()=>press(41),onOptionsButton:()=>{tok.e=true;p.closeModal()},
+    onGamepadDirection:onDir,onButtonDown:(ev)=>{const bt=ev&&ev.detail&&ev.detail.button;if(bt===GB.BUMPER_LEFT)press(4);else if(bt===GB.BUMPER_RIGHT)press(7);else if(bt===GB.SELECT)press(19)},/* 0.53: LB/RB/View → A/D/P = velocidad (page.js) */onOKButton:()=>press(88),onCancelButton:()=>press(41),onOptionsButton:()=>{tok.e=true;p.closeModal()},
     onOKActionDescription:'Select',onCancelActionDescription:'Back',onOptionsActionDescription:'Close'},
    h('div',{style:{flex:1,display:'flex',flexDirection:'row',minHeight:0,transform:'translateY('+sw+'px)',opacity:Math.max(0,1-sw/300),transition:sref.current?'none':'transform .17s ease-out, opacity .17s'}},
    h('div',{ref:(el)=>{window.__bvel=el},style:{flex:1,position:'relative',minHeight:0}},
