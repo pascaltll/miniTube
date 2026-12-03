@@ -14,7 +14,7 @@ import urllib.request
 import zipfile
 
 from . import REPO, __version__
-from .config import PORT, ROOT
+from .config import PORT, ROOT, UNIT
 
 PROTEGIDOS = {"ytmini.json", "ytmini.log", "capturas", "crashes", "reportes", "respaldos", ".venv", "desarrollo", "old"}
 CODIGO = ["ytmini", "ytmini_tv.py", "launcher.sh", "install.sh", "requirements.txt", "assets", "docs", "tools", "README.md", "CHANGELOG.md", "ytmini.json.example"]
@@ -59,7 +59,7 @@ def _parar():
     except Exception:
         pass
     try:
-        subprocess.run(["systemctl", "--user", "stop", "ytmini-tv"], capture_output=True, timeout=8)
+        subprocess.run(["systemctl", "--user", "stop", UNIT], capture_output=True, timeout=8)
     except Exception:
         pass
     time.sleep(1.2)

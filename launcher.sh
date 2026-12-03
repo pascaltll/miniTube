@@ -4,7 +4,22 @@
 # The daemon is started OUTSIDE the shortcut's process tree (systemd-run --user) so Steam does not think "the game is still running".
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 PY="$HERE/.venv/bin/python"; [ -x "$PY" ] || PY="$(command -v python3)"
-APP="$HERE/ytmini_tv.py"; LOG="$HERE/ytmini.log"; PORT=8799
+APP="$HERE/ytmini_tv.py"; LOG="$HERE/ytmini.log"
+# 0.52: canal estable o de desarrollo (QAM Rail instala la de desarrollo como «ytmini-dev»). Puerto y servicio propios.
+if grep -q '"id": *"ytmini-dev"' "$HERE/qam-app.json" 2>/dev/null; then
+  PORT=8798; UNIT=ytmini-tv-dev; OTHER_PORT=8799; OTHER_UNIT=ytmini-tv
+else
+  PORT=8799; UNIT=ytmini-tv; OTHER_PORT=8798; OTHER_UNIT=ytmini-tv-dev
+fi
+export YTMINI_PORT=$PORT
+# Las dos copias crean la misma vista en Steam: al abrir una se detiene la otra (si estaba abierta).
+stop_other() {
+  if systemctl --user is-active --quiet "$OTHER_UNIT" 2>/dev/null; then
+    YTMINI_PORT=$OTHER_PORT timeout 8 "$PY" "$APP" stop >/dev/null 2>&1
+    systemctl --user stop "$OTHER_UNIT" 2>/dev/null
+    echo "$(date +%T) closed the other MiniTube channel ($OTHER_UNIT)" >>"$LOG"
+  fi
+}
 cmd="${1:-toggle}"
 # English command names -> internal names (the Spanish ones keep working)
 case "$cmd" in
@@ -90,7 +105,7 @@ esperar_apertura() {
 start_daemon() {
   alive && return 0
   if command -v systemd-run >/dev/null 2>&1 && \
-     systemd-run --user --quiet --collect --unit=ytmini-tv \
+     systemd-run --user --quiet --collect --unit="$UNIT" \
        -p StandardOutput=append:"$LOG" -p StandardError=append:"$LOG" \
        -p WorkingDirectory="$HERE" "$PY" -u "$APP" serve 2>>"$LOG"; then :
   else
@@ -125,11 +140,12 @@ doctor() {
 case "$cmd" in
   toggle|open|mini)
     if ! curl -s -m 3 http://localhost:8080/json/version >/dev/null 2>&1; then aviso "$MSG_SIN_STEAM"; exit 3; fi
+    stop_other
     start_daemon || { aviso "The MiniTube daemon did not start. Check ./launcher.sh logs or write a report with ./launcher.sh report"; exit 1; }
     "$PY" "$APP" "a$cmd"; esperar_apertura ;;
   close|status|unmini|pp|inspect|targets|recargar|shot|captura|diag|bvapi|geo|trace|azul|eventos|calidad|setb|perf|bench|qam|fs|nivel1|nivel2|mic|bvopts|teclado|tecla|pagina|audio|vol|escribir)  shift; "$PY" "$APP" "$cmd" "$@" ;;
-  stop)          "$PY" "$APP" stop; systemctl --user stop ytmini-tv 2>/dev/null; true ;;
-  kill)          systemctl --user stop ytmini-tv 2>/dev/null; pkill -CONT -f "ytmini_tv.py" 2>/dev/null; pkill -f "ytmini_tv.py (run|serve)" 2>/dev/null; sleep 1
+  stop)          "$PY" "$APP" stop; systemctl --user stop "$UNIT" 2>/dev/null; true ;;
+  kill)          systemctl --user stop "$UNIT" 2>/dev/null; pkill -CONT -f "$APP" 2>/dev/null; pkill -f "$APP (run|serve)" 2>/dev/null; sleep 1
                  pgrep -af "ytmini_tv.py" || echo "no daemon processes" ;;
   run)           exec "$PY" -u "$APP" run ;;
   logs)          tail -n 40 "$LOG" ;;

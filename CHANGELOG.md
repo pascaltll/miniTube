@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.0
+- Two channels in QAM Rail, like Forgeinator: the stable one (`ytmini`, group Multimedia) updates itself from GitHub releases (`qam-app.json` with `update`, verified with `SHA256SUMS`); the development one (`ytmini-dev`, «MiniTube Dev», group Desarrollo) installs from `tools/empaquetar.sh --dev N`.
+- Each channel has its own port (8799 / 8798) and systemd unit (`ytmini-tv` / `ytmini-tv-dev`); opening one closes the other (both create the same Steam view).
+- Releases now include `SHA256SUMS`. Repo: `main` = releases, `dev` = work in progress.
+
 ## 0.51.1
 - Close no longer leaves YouTube running: `close` pauses and, after `cierre_inactivo_min` (default 10) minutes idle, the daemon stops itself.
 - After the device wakes from suspend the watcher pauses playback and re-checks (rebuilds) the view.

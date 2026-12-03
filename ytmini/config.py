@@ -6,7 +6,22 @@ import time
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta del proyecto (donde viven ytmini.json, capturas/, ytmini.log)
-PORT = 8799
+
+
+
+def _channel() -> str:
+    """0.52: «dev» si esta copia es la de desarrollo de QAM Rail (qam-app.json con id «ytmini-dev»), si no «stable»."""
+    try:
+        with open(os.path.join(ROOT, "qam-app.json"), encoding="utf-8") as fh:
+            return "dev" if json.load(fh).get("id") == "ytmini-dev" else "stable"
+    except (OSError, ValueError, AttributeError):
+        return "stable"
+
+
+CHANNEL = _channel()
+# La estable y la de desarrollo pueden estar instaladas a la vez: cada una con su puerto y su servicio (el lanzador cierra la otra al abrir).
+PORT = int(os.environ.get("YTMINI_PORT") or (8798 if CHANNEL == "dev" else 8799))
+UNIT = "ytmini-tv-dev" if CHANNEL == "dev" else "ytmini-tv"
 
 
 URL = "https://www.youtube.com/tv"
