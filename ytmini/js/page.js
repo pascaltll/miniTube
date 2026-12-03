@@ -41,6 +41,18 @@ css.push('*{overscroll-behavior:auto!important}');
 const addCss=()=>{try{const sh=new CSSStyleSheet();sh.replaceSync(css.join('\n'));document.adoptedStyleSheets=[...document.adoptedStyleSheets,sh];window.__ytmCss='adopted';return}catch(e){window.__ytmCss='style'}
  const st=document.createElement('style');st.id='ytm-css';st.textContent=css.join('\n');(document.head||document.documentElement).appendChild(st);};
 if(css.length){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addCss);else addCss();}
+/* 0.53: búsqueda por voz. Steam deniega getUserMedia en la vista; se sustituye por un flujo propio alimentado con el micrófono
+ que graba MiniTube (micbridge.py) y llega en trozos de 100 ms (16 kHz s16le, base64) por __ytmMicPush. mic:on/mic:off avisan al demonio. */
+(()=>{const md=navigator.mediaDevices;if(!md||!md.getUserMedia)return;const orig=md.getUserMedia.bind(md);let ac=null,q=[],qpos=0,active=0;
+ window.__ytmMicPush=(b64)=>{try{const bin=atob(b64),n=bin.length>>1,f=new Float32Array(n);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;f[i]=v/32768}q.push(f);if(q.length>40)q.shift()}catch(e){}};
+ md.getUserMedia=async(c)=>{if(!c||!c.audio||c.video)return orig(c);
+  if(!ac||ac.state==='closed')ac=new AudioContext({sampleRate:16000});try{await ac.resume()}catch(e){}
+  const src=ac.createConstantSource();src.offset.value=0;const sp=ac.createScriptProcessor(1024,1,1);const dst=ac.createMediaStreamDestination();
+  sp.onaudioprocess=(e)=>{const out=e.outputBuffer.getChannelData(0);let i=0;while(i<out.length){if(!q.length){out.fill(0,i);break}const f=q[0],take=Math.min(out.length-i,f.length-qpos);out.set(f.subarray(qpos,qpos+take),i);i+=take;qpos+=take;if(qpos>=f.length){q.shift();qpos=0}}};
+  src.connect(sp);sp.connect(dst);src.start();q=[];qpos=0;active++;window.__ytmMic=(window.__ytmMic||0)+1;console.log('__ytmcmd__mic:on');
+  const st=dst.stream;st.getTracks().forEach(t=>{const s0=t.stop.bind(t);let done=false;t.stop=()=>{s0();if(done)return;done=true;try{src.stop();sp.disconnect()}catch(e){}active=Math.max(0,active-1);if(!active)console.log('__ytmcmd__mic:off')}});
+  return st};
+})();
 /* 0.53: velocidad de reproducción con el mando (idea de VacuumTube, MIT; código propio). El modal convierte LB/RB/View en las
  teclas A/D/P; aquí solo cuentan viendo un vídeo y sin un cuadro de texto activo. 0,25×–2×, P alterna 1× ⇄ última. */
 (()=>{let lastRate=1.5,hideT=null,box=null;

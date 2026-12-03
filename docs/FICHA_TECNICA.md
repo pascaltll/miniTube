@@ -68,7 +68,7 @@ Convención: **[V]** verificado en la máquina de Carlos o por salida de un coma
 ### 4.6 Audio y medidas
 - [V] Volumen YouTube = `video.volume` en la página (instantáneo). Volumen del juego = `pactl` sobre *sink-inputs* que no son Steam (2 procesos por orden; el JS limita a 1 orden cada 300 ms).
 - [V] Latencia toque→orden ≈ 15–45 ms (medido en versiones anteriores).
-- [V] Micrófono: la página ve 2 entradas pero `getUserMedia` da `NotAllowedError`; `Browser.grantPermissions` no sirve (sin contexto / «Failed to find browser context»). Búsqueda por voz **no disponible**; usar teclado.
+- [V] Micrófono: la página ve 2 entradas pero `getUserMedia` da `NotAllowedError`; `Browser.grantPermissions` no sirve (sin contexto / «Failed to find browser context»). Desde 0.53.1 la página sustituye `getUserMedia` por un flujo alimentado desde `micbridge.py` (parec → CDP); YouTube lo acepta. En esta Ally el micrófono digital interno no aparece (sin tarjeta ACP): hace falta un micrófono de auriculares, USB o Bluetooth.
 
 ### 4.7 Red
 - [V] `error code -7` en la vista = timeout de red al cargar `youtube.com/tv`. Con `curl` YouTube respondía (200 en 3 s) y al **reiniciar el sistema** volvió a funcionar. La causa raíz no se identificó.
