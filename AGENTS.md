@@ -6,7 +6,7 @@ Responde en español. Lee `docs/FICHA_TECNICA.md` (arquitectura) y `docs/QAM_RAI
 ## Ramas y versiones
 - `dev` = trabajo; `main` = lo publicado. Una etiqueta `vX.Y.Z` en `main` publica la release (la estable de QAM Rail se actualiza sola desde ella): solo con permiso.
 - `ytmini/__init__.py` lleva la versión; entrada en `CHANGELOG.md` por versión.
-- Zips: `tools/empaquetar.sh` (estable) y `tools/empaquetar.sh --dev N` (canal de desarrollo «MiniTube Dev», id `ytmini-dev`). Se instalan desde QAM Rail («Instalar desde .zip»).
+- Zips: `tools/empaquetar.sh` (estable) y `tools/empaquetar.sh --dev N` (canal de desarrollo «MiniTube Dev», id `ytmini-dev`). Se instalan desde QAM Rail («Instalar desde .zip») o desde la terminal: `tools/instalar.sh <zip>` / `--dev N` / `--ultimo` (misma tubería: copia anterior en `.previous/`, `install.sh`, vuelta atrás si falla).
 - Las dos copias pueden estar instaladas: puertos 8799/8798, servicios `ytmini-tv`/`ytmini-tv-dev`; al abrir una se cierra la otra.
 
 ## Pruebas
