@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.53.0
-- Playback speed with the gamepad (idea from VacuumTube, MIT; own code): in the window, while a video plays, **LB** −0.25×, **RB** +0.25×, **View** toggles 1× ⇄ last speed (0.25×–2×). A small «1.25×» badge shows top-left. Only while watching and never with a text box focused. The gamepad buttons become the keys A/D/P inside the page (checked on the Ally with simulated keys; the real buttons are unconfirmed).
+- Playback speed with the gamepad (idea from VacuumTube, MIT; own code): in the window, while a video plays, **LB** −0.25×, **RB** +0.25×, **View** toggles 1× ⇄ last speed (0.25×–2×). A small «1.25×» badge shows top-left. Only while watching and never with a text box focused. The gamepad buttons become the keys A/D/P inside the page (checked on the Ally with the real gamepad).
 - `doctor` and `kill` only look at their own channel's daemon: with MiniTube Dev open, the stable `doctor` reported «a daemon process is not responding».
 - `tools/instalar.sh` accepts a zip path relative to where it is called.
 
