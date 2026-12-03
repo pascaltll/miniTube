@@ -4,6 +4,9 @@
 - Two channels in QAM Rail, like Forgeinator: the stable one (`ytmini`, group Multimedia) updates itself from GitHub releases (`qam-app.json` with `update`, verified with `SHA256SUMS`); the development one (`ytmini-dev`, «MiniTube Dev», group Desarrollo) installs from `tools/empaquetar.sh --dev N`.
 - Each channel has its own port (8799 / 8798) and systemd unit (`ytmini-tv` / `ytmini-tv-dev`); opening one closes the other (both create the same Steam view).
 - Releases now include `SHA256SUMS`. Repo: `main` = releases, `dev` = work in progress.
+- Window (normal) mode fits again: Steam reserves 40 px on top of the web view for a URL bar we do not use (YouTube sat lower than the frame) and 84vh plus the dialog padding did not fit above Steam's footer (YouTube overflowed the frame by 41 px). The height is now taken from the real free space and the view starts at the top of the frame.
+- YouTube TV's CSP blocked the injected `<style>`, so `ocultar_barras` and `zoom` did nothing (horizontal scrollbars under every row). CSS now goes through a constructed stylesheet (`adoptedStyleSheets`).
+- The overlay buttons no longer cover the YouTube logo: they sit to its left.
 
 ## 0.51.1
 - Close no longer leaves YouTube running: `close` pauses and, after `cierre_inactivo_min` (default 10) minutes idle, the daemon stops itself.

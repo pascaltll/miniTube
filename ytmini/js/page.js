@@ -36,7 +36,10 @@ const css=[];
 if(CFG.ocultar_barras)css.push('*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}*{scrollbar-width:none!important}');
 if(CFG.zoom&&CFG.zoom!==1)css.push('html{zoom:'+CFG.zoom+'}');
 css.push('*{overscroll-behavior:auto!important}');
-const addCss=()=>{const st=document.createElement('style');st.id='ytm-css';st.textContent=css.join('\n');(document.head||document.documentElement).appendChild(st);};
+/* 0.52: la CSP de YouTube TV bloquea los <style> insertados (sheet null): ocultar barras y zoom no hacían nada. Una hoja construida
+ (adoptedStyleSheets) sí se aplica; el <style> queda como respaldo. */
+const addCss=()=>{try{const sh=new CSSStyleSheet();sh.replaceSync(css.join('\n'));document.adoptedStyleSheets=[...document.adoptedStyleSheets,sh];window.__ytmCss='adopted';return}catch(e){window.__ytmCss='style'}
+ const st=document.createElement('style');st.id='ytm-css';st.textContent=css.join('\n');(document.head||document.documentElement).appendChild(st);};
 if(css.length){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addCss);else addCss();}
 /* controles superpuestos DENTRO de la pagina de YouTube (la vista nativa tapa cualquier boton dibujado por Steam) */
 const PATHS={kb:'M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM11 8h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zM7 13H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',close:'M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z',
@@ -109,6 +112,8 @@ const buildOv=()=>{try{
  if(!document.body)return;try{hint((window.__ytmMode||'none')==='full'&&!SW)}catch(x){}
  if(!ov){ov=document.createElement('div');ov.id='ytm-ov';ov.style.cssText='position:fixed;top:8px;right:8px;z-index:2147483647;display:none;gap:6px;align-items:center';
   document.body.appendChild(ov);}
+ /* 0.52: los botones tapaban el logo de YouTube (arriba a la derecha): se ponen a su izquierda si está a la vista */
+ try{const lg=document.querySelector('ytlr-logo-entity');const r=lg&&lg.getBoundingClientRect();const rr=(r&&r.width>0&&r.top<60&&r.left>innerWidth/2)?Math.round(innerWidth-r.left+8):8;if(ov.style.right!==rr+'px')ov.style.right=rr+'px'}catch(x){}
  const v=document.querySelector('video'),playing=!!(v&&v.currentTime>0.5),mode=window.__ytmMode||'none';
  if(OV.open&&!OV.vol&&Date.now()-OV.t>4000)OV.open=false;
  if(OV.vol&&!SL&&Date.now()-OV.vt>6000){OV.vol=false;OV.t=Date.now()}

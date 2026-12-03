@@ -41,6 +41,14 @@ const Body=(p)=>{
    try{if(k!==last){last=k;v.SetBounds(t[0],t[1],t[2],t[3]);chk=Date.now();return}
     if(Date.now()-chk>1000){chk=Date.now();Promise.resolve(v.GetBounds()).then(c=>{if(stop||!c)return;if(Math.abs(c.x-t[0])>1||Math.abs(c.y-t[1])>1||Math.abs(c.width-t[2])>1||Math.abs(c.height-t[3])>1)v.SetBounds(t[0],t[1],t[2],t[3])})}}catch(e){}};
   const id=setInterval(sync,40);sync();return()=>{stop=true;clearInterval(id)}},[]);
+ // 0.52: encajar la ventana en el hueco real. Steam deja 40 px arriba para una barra de URL que no usamos (YouTube quedaba bajado)
+ // y 84vh + los rellenos del diálogo no caben sobre la barra inferior de Steam (YouTube se salía 41 px del marco).
+ R.useEffect(()=>{const fit=()=>{try{const w=window.__bvwrap;if(!w||window.__bvfs)return;const c=w.firstElementChild;if(c&&c.style.top!=='0px')c.style.top='0px';
+  const root=w.closest('[data-ytm-root]'),d=w.closest('.DialogContent');if(!root||!d||root.style.position==='fixed')return;
+  if(d.style.padding!=='10px')d.style.padding='10px';const m=d.parentElement,ms=getComputedStyle(m),W=w.ownerDocument.defaultView;
+  const av=m.clientHeight-parseFloat(ms.paddingTop||0)-parseFloat(ms.paddingBottom||0)-20;
+  const hh=Math.max(200,Math.min(Math.round(W.innerHeight*0.84),Math.floor(av)));window.__bvfit=[hh,Math.round(av)];if(root.style.height!==hh+'px')root.style.height=hh+'px'}catch(x){}};
+  const id=setInterval(fit,300);fit();return()=>clearInterval(id)},[]);
  const [sw,setSw]=R.useState(0);const sref=R.useRef(null);
  R.useEffect(()=>{const doc=(window.__bvwrap&&window.__bvwrap.ownerDocument)||document;
   const inRoot=t=>{try{return !!(t&&t.closest&&t.closest('[data-ytm-root]'))}catch(e){return false}};
@@ -76,8 +84,8 @@ const Body=(p)=>{
     onGamepadFocus:async(ev)=>{try{await new Promise(r=>setTimeout(r,1));window.__bvfoc=(window.__bvfoc||0)+1;if(ev.target&&ev.target.classList&&ev.target.classList.contains('ytmini-foc')){ev.detail&&ev.detail.focusedNode&&ev.detail.focusedNode.BChildTakeFocus&&ev.detail.focusedNode.BChildTakeFocus();window.__bvchild=(window.__bvchild||0)+1;}}catch(e){window.__bverr=String(e)}},
     onGamepadDirection:onDir,onOKButton:()=>press(88),onCancelButton:()=>press(41),onOptionsButton:()=>{tok.e=true;p.closeModal()},
     onOKActionDescription:'Select',onCancelActionDescription:'Back',onOptionsActionDescription:'Close'},
-   h('div',{style:{flex:1,display:'flex',flexDirection:'row',minHeight:'70vh',transform:'translateY('+sw+'px)',opacity:Math.max(0,1-sw/300),transition:sref.current?'none':'transform .17s ease-out, opacity .17s'}},
-   h('div',{ref:(el)=>{window.__bvel=el},style:{flex:1,position:'relative',minHeight:'70vh'}},
+   h('div',{style:{flex:1,display:'flex',flexDirection:'row',minHeight:0,transform:'translateY('+sw+'px)',opacity:Math.max(0,1-sw/300),transition:sref.current?'none':'transform .17s ease-out, opacity .17s'}},
+   h('div',{ref:(el)=>{window.__bvel=el},style:{flex:1,position:'relative',minHeight:0}},
     h('div',{ref:(el)=>{window.__bvwrap=el},style:{position:'absolute',left:0,right:0,top:0,bottom:0}},h(BC,{browser:b,className:CLS,visible:!(sw>6),hideForModals:false,external:true,displayURLBar:false,autoFocus:true}),(sw>6?h('div',{style:{position:'absolute',inset:0,zIndex:3,background:'#0b0f14',display:'flex',alignItems:'center',justifyContent:'center'}},h('svg',{width:44,height:44,viewBox:'0 0 24 24',style:{fill:'rgba(255,255,255,.7)'}},h('path',{d:'M4 6h11a1 1 0 0 1 1 1v3.5l4-3v9l-4-3V17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z'}))):null)),
     (STEAMBTN&&can)?Gb('M10 4v6H4V8h4V4zm4 0h2v4h4v2h-6zM4 14h6v6H8v-4H4zm10 0h6v2h-4v4h-2z',()=>{window.__bvreq='mini';p.closeModal()},48,{t:4,r:8}):null,
     STEAMBTN?Gb('M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z',p.closeModal,0,{t:4,r:8}):null),
