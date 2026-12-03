@@ -5,6 +5,8 @@
 - While the keyboard is open the view is short and wide and YouTube TV (fixed 16:9) shrank with black bars; now it is told it has a 16:9 screen of the same width, so the search box, suggestions and letters show at normal size (the lower part stays hidden behind the keyboard). Restored when the keyboard closes or on mini.
 - Closing with ✕ could leave Steam stuck on «Loading YouTube TV…»: in the half second before quitting, the watchdog recreated the view and the process then exited. Now nothing recreates the view once stopping.
 - Steam's whole UI could crash («An error occurred while rendering this content», `TypeError: null.SetFocus` in `CBrowserViewWindowFocusCoordinator.SetBrowserViewFocus`) when the view's container got focus after the view had been destroyed. The coordinator now tolerates a null view (probe.js).
+- The first letter typed with Steam's keyboard was lost: Leanback drops the first key after a touch (it only switches from pointer to keyboard mode; same as the old `escribir` command). A neutral Shift is sent first, and again after a pause; keys go out in order from their own thread.
+- Exiting YouTube TV (Back on home, or Backspace repeated on an empty search) calls `window.close()`, which destroyed the view under Steam's mounted window and crashed Steam's whole UI. It now closes MiniTube cleanly.
 - Stopping MiniTube also removes the «Loading YouTube TV…» card if it was showing.
 
 ## 0.53.2

@@ -1,6 +1,7 @@
 """Lado Steam/Decky: crear y mantener la BrowserView, adjuntar la pestaña de YouTube, modo de controles, JS inyectado."""
 from urllib.parse import urlparse
 import json
+import queue
 import threading
 import time
 import urllib.request
@@ -116,10 +117,49 @@ def kb_event(k):
     return None
 
 
+_KBQ = queue.Queue()
+_KB_WAKE_GAP = 1.5   # s sin teclas tras los que se vuelve a «despertar» Leanback
+
+
+def needs_wake(now, last, gap=_KB_WAKE_GAP):
+    """Puro (probado): ¿hace falta la tecla neutra antes de esta? Sí en la primera o tras una pausa (pudo haber toques)."""
+    return last is None or now - last > gap
+
+
+def _kb_worker():
+    """Envía en orden las teclas del teclado de Steam. Leanback descarta la primera tecla tras un toque (pasa del modo puntero
+    al de teclado; ver «escribir» en commands.py): antes de la primera, o tras una pausa, se manda un Shift neutro y se espera.
+    Va en su propio hilo para que la espera no frene al lector CDP."""
+    last = None
+    while True:
+        k = _KBQ.get()
+        try:
+            conn = S["conn"]
+            if not conn or not conn.alive or not kb_event(k):
+                continue
+            now = time.time()
+            if needs_wake(now, last):
+                sh = {"key": "Shift", "code": "ShiftLeft", "windowsVirtualKeyCode": 16}
+                conn.send("Input.dispatchKeyEvent", dict(sh, type="rawKeyDown"))
+                conn.send("Input.dispatchKeyEvent", dict(sh, type="keyUp"))
+                time.sleep(0.25)
+            _send_key_now(conn, k)
+            last = time.time()
+        except Exception:
+            pass
+
+
 def send_key(k):
+    if not S.get("kbworker"):
+        S["kbworker"] = threading.Thread(target=_kb_worker, daemon=True)
+        S["kbworker"].start()
+    _KBQ.put(k)
+    return True
+
+
+def _send_key_now(conn, k):
     ev = kb_event(k)
-    conn = S["conn"]
-    if not ev or not conn or not conn.alive:
+    if not ev:
         return False
     key, code, vk, text = ev
     base = {"key": key, "code": code, "windowsVirtualKeyCode": vk, "nativeVirtualKeyCode": vk}

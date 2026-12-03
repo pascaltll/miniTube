@@ -80,6 +80,9 @@ const mkBtn=(c,d)=>{const b=document.createElement('div');b.setAttribute('data-c
  b.style.cssText='width:38px;height:38px;border-radius:19px;background:rgba(14,20,27,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);opacity:.9;display:flex;align-items:center;justify-content:center;flex:none';
  b.appendChild(svgIcon(d));return b;};
 const sendCmd=c=>{const L=(window.__ytm.cmdlog=window.__ytm.cmdlog||[]);L.push([c,typeof window.ytminiCmd]);if(L.length>12)L.shift();c=c+'@'+Date.now();if(typeof window.ytminiCmd==='function'){try{window.ytminiCmd(c);return}catch(e){}}console.debug('__ytmcmd__'+c)};
+/* 0.53.3: al salir (Atrás en el inicio, o Borrar con la búsqueda vacía repetido) YouTube TV llama a window.close(); en Steam eso
+ destruía la vista con la ventana montada y rompía toda la interfaz (null.SetFocus / null.SetVisible). Ahora es un cierre limpio. */
+try{window.close=()=>{try{sendCmd('close')}catch(e){}};}catch(e){}
 /* 0.53.2: al entrar en la búsqueda (aparece la rejilla de letras de YouTube) se abre el teclado de Steam ligado a MiniTube,
  y se cierra al salir. Antes solo salía con el botón ⌨ y parecía que el teclado no funcionaba. Solo en ventana/pantalla completa. */
 (()=>{let was=false;setInterval(()=>{try{const k=document.querySelector('yt-keyboard-key');const on=!!(k&&k.getClientRects().length&&k.getBoundingClientRect().width>0)&&(window.__ytmMode||'none')!=='mini';

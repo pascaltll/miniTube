@@ -19,3 +19,10 @@ def test_accents_dropped_and_specials():
     assert kb_event("Enter")[3] == "\r"
     assert kb_event("€") is None
     assert kb_event("") is None
+
+
+def test_needs_wake():
+    from ytmini.steam import needs_wake
+    assert needs_wake(10.0, None)
+    assert not needs_wake(10.0, 9.5)
+    assert needs_wake(10.0, 8.0)
