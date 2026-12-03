@@ -47,7 +47,7 @@ Maintenance and diagnostics
   version                installed version
   key <up|down|left|right|enter|back|pgup|pgdn>   send a key to YouTube (Shorts/scroll experiments in mini)   (alias: tecla)
   page                   player and page state (Shorts, video size, focus)   (alias: pagina)
-  diag geo trace azul eventos perf bvapi bvopts inspect targets mic audio setb shot
+  diag geo trace azul eventos perf bench qam bvapi bvopts inspect targets mic audio setb shot
                          see docs/FICHA_TECNICA.md for what each one measures
 TXT
 }
@@ -127,7 +127,7 @@ case "$cmd" in
     if ! curl -s -m 3 http://localhost:8080/json/version >/dev/null 2>&1; then aviso "$MSG_SIN_STEAM"; exit 3; fi
     start_daemon || { aviso "The MiniTube daemon did not start. Check ./launcher.sh logs or write a report with ./launcher.sh report"; exit 1; }
     "$PY" "$APP" "a$cmd"; esperar_apertura ;;
-  close|status|unmini|pp|inspect|targets|recargar|shot|captura|diag|bvapi|geo|trace|azul|eventos|calidad|setb|perf|fs|nivel1|nivel2|mic|bvopts|teclado|tecla|pagina|audio|vol|escribir)  shift; "$PY" "$APP" "$cmd" "$@" ;;
+  close|status|unmini|pp|inspect|targets|recargar|shot|captura|diag|bvapi|geo|trace|azul|eventos|calidad|setb|perf|bench|qam|fs|nivel1|nivel2|mic|bvopts|teclado|tecla|pagina|audio|vol|escribir)  shift; "$PY" "$APP" "$cmd" "$@" ;;
   stop)          "$PY" "$APP" stop; systemctl --user stop ytmini-tv 2>/dev/null; true ;;
   kill)          systemctl --user stop ytmini-tv 2>/dev/null; pkill -CONT -f "ytmini_tv.py" 2>/dev/null; pkill -f "ytmini_tv.py (run|serve)" 2>/dev/null; sleep 1
                  pgrep -af "ytmini_tv.py" || echo "no daemon processes" ;;

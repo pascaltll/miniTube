@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.51.1
+- Close no longer leaves YouTube running: `close` pauses and, after `cierre_inactivo_min` (default 10) minutes idle, the daemon stops itself.
+- After the device wakes from suspend the watcher pauses playback and re-checks (rebuilds) the view.
+- Quality changes are idempotent: repeated "fit"/mode changes no longer re-request the stream (less audio/video stutter on mode change).
+- Rail mode: handoff to the mini needs a double Left and is ignored while typing, so it no longer steals the D-pad in the chat or plugin column.
+- Fix: the in-game flag overwrote the game-volume variable (`__bvgame`); renamed. `bench` prints one JSON line.
+
+## 0.51.0
+- QAM Rail support: the mini card shifts and the panel-only interaction works with QAM Rail's own panel **and** the classic Steam QAM (auto-detected, see docs/QAM_RAIL.md).
+- New `qam` command (which panel drives the card) and `bench` / `bench quick` (latency, CPU, open time, verdict vs budgets, log in `diag/perf-ytmini.jsonl`).
+- `ultimo` now reports the open duration (`ms`). Tests in `tests/`.
+
 ## 0.50.0
 - New interaction model for the mini over a game: it only reacts while the QAM is open (normal touch); with the QAM closed it is locked (padlock). With the QAM open, Left from the main column focuses the mini (D-pad moves, A pauses, L1/R1 size, B returns). With no game running it behaves normally. Experimental: game detection and main-column detection.
 - Closing (X) in normal mode now ends everything: pauses audio, destroys the view and stops the daemon. The Steam shortcut opens it again.

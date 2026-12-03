@@ -38,3 +38,8 @@ VOL_JS = _load("vol.js")
 LOAD_JS = _load("load.js")
 REMOVE_LOAD_JS = _load("remove_load.js")
 PAGINA_JS = _load("pagina.js")
+
+
+# QAM Rail / classic QAM state as seen by the injected mini.js (read-only).
+QAM_JS = """JSON.stringify({modo:window.__bvmode||'',ancho:window.__bvqw||0,rail:!!(window.__qamRailModalEl&&window.__qamRailModalEl.isConnected),
+ railApi:typeof window.__qamRail,mando:!!window.__bvpf,juego:window.__bvingame===undefined?null:window.__bvingame,desplaz:Math.round(window.__bvqcur||0)})"""

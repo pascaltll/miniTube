@@ -8,7 +8,7 @@ from .audio import push_game, vol_juego, vol_youtube
 from .cdp import Conn, arm, disarm, state, tabs
 from .config import ROOT, load_cfg, save_cfg
 from .core import CFGV, CMDQ, LOCK, REWRITE, S, log, stats
-from .js import AUDIO_JS, AZUL_JS, BVAPI_JS, BVOPTS_JS, CAL_JS, CLOSE_JS, DESTROY_JS, DIAG_JS, EVT_JS, INSPECT_JS, KB_JS, META_JS, MIC_JS, MINI_GEO_JS, PAGINA_JS, PAUSE_JS, PP_JS, REMOVE_MINI_JS, VOL_JS
+from .js import QAM_JS, AUDIO_JS, AZUL_JS, BVAPI_JS, BVOPTS_JS, CAL_JS, CLOSE_JS, DESTROY_JS, DIAG_JS, EVT_JS, INSPECT_JS, KB_JS, META_JS, MIC_JS, MINI_GEO_JS, PAGINA_JS, PAUSE_JS, PP_JS, REMOVE_MINI_JS, VOL_JS
 from .metrics import perf
 from .steam import aplicar_calidad, calidad_ventana, ensure_view, get_dfl, grant_mic, mini_js, modal_open, page_js, quitar_tarjeta, set_mode, show_js, view_alive
 
@@ -75,7 +75,8 @@ def _trabajo(c):
         r = str(do(c))
     except Exception as e:
         r = "ERROR: %r" % (e,)
-    S["ultimo"] = {"c": c, "estado": "error" if r.startswith("ERROR") else "listo", "msg": r, "t": time.time()}
+    S["ultimo"] = {"c": c, "estado": "error" if r.startswith("ERROR") else "listo", "msg": r, "t": time.time(),
+                   "ms": int((time.time() - S["ultimo"]["t"]) * 1000)}
 
 
 def minimizar_auto(motivo):
@@ -106,6 +107,9 @@ def do(cmd):
         return perf()
     if cmd == "ping":
         return "pong"
+    if cmd == "bench" or cmd == "bench quick":
+        from .bench import correr
+        return correr(quick=cmd.endswith("quick"))
     if cmd == "ultimo":  # resultado de la última apertura asíncrona (sin tomar LOCK: open puede tardar segundos)
         return json.dumps(S.get("ultimo") or {}, ensure_ascii=False)
     with LOCK:
@@ -114,6 +118,8 @@ def do(cmd):
             s = state(S["conn"], 4) if ok else None
             return json.dumps({"dfl": bool(S["dfl"]), "vista": ok, "reescritura": REWRITE["on"], "modal": modal_open() if S["dfl"] else False,
                                "peticiones_reescritas": dict(stats), "pagina": s}, ensure_ascii=False)
+        if cmd in ("open", "toggle", "mini"):
+            S.pop("idle_since", None)
         if cmd in ("open", "toggle"):
             if cmd == "toggle" and S["dfl"] and modal_open():
                 S["dfl"].val(CLOSE_JS, 4)
@@ -232,6 +238,8 @@ def do(cmd):
             S["conn"].call("Runtime.evaluate", {"expression": MIC_JS, "awaitPromise": True, "returnByValue": True}, 15)
             out.append("página: " + str(S["conn"].val("window.__ytmmic", 3)))
             return " | ".join(out)
+        if cmd == "qam":  # which panel drives the mini card: QAM Rail ("rail"), Steam's QAM ("classic") or none
+            return str(S["dfl"].val(QAM_JS, 4)) if get_dfl() else "ERROR: no Decky"
         if cmd == "bvopts":
             return str(S["dfl"].val(BVOPTS_JS, 6)) if get_dfl() else "ERROR: no Decky"
         if cmd == "teclado":
@@ -408,6 +416,12 @@ def do(cmd):
             if S["dfl"]:
                 S["dfl"].val(CLOSE_JS, 4)
             set_mode("none")
+            try:  # closed != playing: silence it and start the idle countdown (the watcher stops everything after cierre_inactivo_min)
+                if S["conn"]:
+                    S["conn"].val(PAUSE_JS, 3)
+            except Exception:
+                pass
+            S["idle_since"] = time.time()
             return "closed"
         if cmd == "stop":
             try:
@@ -477,7 +491,24 @@ def poll():
 
 def watch():
     fails = 0
+    last = time.time()
     while True:
+        now = time.time()
+        gap, last = now - last, now
+        if gap > 30:  # the loop sleeps 5 s: a bigger gap = the device slept. Silence playback; the next check rebuilds a dead view.
+            log("resumed after suspend (%d s): pausing and re-checking the view" % gap)
+            try:
+                if S["conn"] and S["conn"].alive:
+                    S["conn"].val(PAUSE_JS, 2)
+            except Exception:
+                pass
+            S["bad"] = 0
+        idle = S.get("idle_since")
+        if idle and now - idle > max(1, int(load_cfg().get("cierre_inactivo_min", 10))) * 60:
+            log("idle after close: stopping the daemon")
+            threading.Thread(target=lambda: do("stop"), daemon=True).start()
+            idle = None
+            S.pop("idle_since", None)
         try:
             with LOCK:
                 if S["conn"] is None or not view_alive():

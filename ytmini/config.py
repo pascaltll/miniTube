@@ -17,7 +17,7 @@ CFG_FILE = os.path.join(ROOT, "ytmini.json")
 
 CFG_DEF = {"adblock": True, "ocultar_shorts": False, "sin_pausa_inactividad": True, "ocultar_barras": True,
            "zoom": 1.0, "bloqueo_red": False, "modal": "normal",
-           "botones": "pagina", "mini_esquina": "abajo-derecha", "mini_modo": "video", "mini_ancho": 420, "mini_margen": 16, "mini_margen_inferior": 64, "mini_nivel": 1, "mini_calidad": "medium", "ventana_calidad": "ajustada", "mini_mover_tactil": True, "mini_shorts": False,
+           "botones": "pagina", "mini_esquina": "abajo-derecha", "mini_modo": "video", "mini_ancho": 420, "mini_margen": 16, "mini_margen_inferior": 64, "mini_nivel": 1, "mini_calidad": "medium", "ventana_calidad": "ajustada", "mini_mover_tactil": True, "cierre_inactivo_min": 10, "mini_shorts": False,
            "fix_filas": True, "cdp_network": False, "fetch_solo_documento": False}
 
 
