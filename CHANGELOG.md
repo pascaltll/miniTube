@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.52.3 (in progress)
+- `doctor` and `kill` only look at their own channel's daemon: with MiniTube Dev open, the stable `doctor` reported «a daemon process is not responding».
+- `tools/instalar.sh` accepts a zip path relative to where it is called.
+
 ## 0.52.2
 - Mini over a game: when the game closes (or starts) Steam stops drawing itself as an overlay and the native view jumped down out of the card frame for a moment, although its coordinates did not change (measured every 25 ms). The video is now hidden during that transition (1.6 s) and placed again when it comes back (checked on the Ally: it disappears for a moment and returns inside the frame).
 - Window mode: the fit is recomputed every 60 ms instead of 300 ms; opening Steam's menu during a game shrank the free space at once and the frame overflowed by ~20 px for 0.2 s.

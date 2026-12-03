@@ -129,7 +129,7 @@ doctor() {
   else mal "CEF does not answer on :8080 (is Steam open in Big Picture with Decky Loader and developer mode?)"; fi
   if alive; then ok "daemon running on 127.0.0.1:$PORT"
   else
-    pgrep -f "ytmini_tv.py (run|serve)" >/dev/null && mal "a daemon process is not responding (suspended or hung): ./launcher.sh kill" \
+    pgrep -f "$APP (run|serve)" >/dev/null && mal "a daemon process is not responding (suspended or hung): ./launcher.sh kill" \
       || ok "daemon stopped (it starts by itself on open)"
   fi
   c="$(curl -s -o /dev/null -m 15 -w '%{http_code}/%{time_total}s' https://www.youtube.com/tv)"
@@ -146,7 +146,7 @@ case "$cmd" in
   close|status|unmini|pp|inspect|targets|recargar|shot|captura|diag|bvapi|geo|trace|azul|eventos|calidad|setb|perf|bench|qam|fs|nivel1|nivel2|mic|bvopts|teclado|tecla|pagina|audio|vol|escribir)  shift; "$PY" "$APP" "$cmd" "$@" ;;
   stop)          "$PY" "$APP" stop; systemctl --user stop "$UNIT" 2>/dev/null; true ;;
   kill)          systemctl --user stop "$UNIT" 2>/dev/null; pkill -CONT -f "$APP" 2>/dev/null; pkill -f "$APP (run|serve)" 2>/dev/null; sleep 1
-                 pgrep -af "ytmini_tv.py" || echo "no daemon processes" ;;
+                 pgrep -af "$APP" || echo "no daemon processes" ;;
   run)           exec "$PY" -u "$APP" run ;;
   logs)          tail -n 40 "$LOG" ;;
   doctor)        doctor ;;
