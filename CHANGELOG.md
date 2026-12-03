@@ -2,7 +2,7 @@
 
 ## 0.52.1
 - Mini card + QAM Rail panel (496 px wide): the card was shifted the full panel width and ended off-screen (x = -44). Its right edge now sits next to the panel and it shrinks if it does not fit (measured on the Ally: x 16, 86 %).
-- With QAM Rail open the mini view no longer uses Steam's `hideForModals` (the panel counts as a modal). Whether the video stays visible with the panel open is unconfirmed: the composite capture still shows it black.
+- With QAM Rail open the mini view no longer uses Steam's `hideForModals` (the panel counts as a modal). Checked on the Ally with a game running: the card works (the composite capture shows the video black whenever Steam is drawn as an overlay; that is a limit of the capture, not of MiniTube).
 
 ## 0.52.0
 - Two channels in QAM Rail, like Forgeinator: the stable one (`ytmini`, group Multimedia) updates itself from GitHub releases (`qam-app.json` with `update`, verified with `SHA256SUMS`); the development one (`ytmini-dev`, «MiniTube Dev», group Desarrollo) installs from `tools/empaquetar.sh --dev N`.
