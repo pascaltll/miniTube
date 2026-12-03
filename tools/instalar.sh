@@ -5,6 +5,8 @@
 #      tools/instalar.sh --ultimo                                     (el zip más reciente de dist/)
 # Si la app estaba abierta, la cierra antes y la vuelve a abrir después (en ventana).
 set -e
+# Ruta del zip relativa a donde se llamó (antes de cambiar de carpeta).
+case "$1" in ""|--*) ;; *) [ -f "$1" ] && set -- "$(realpath "$1")" "${@:2}";; esac
 cd "$(dirname "$0")/.."
 REPO="$PWD"
 if [ "$1" = "--dev" ]; then ZIP="$(bash tools/empaquetar.sh --dev "$2" | tail -1)"
