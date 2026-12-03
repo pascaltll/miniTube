@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.52.2
+- Mini over a game: when the game closes (or starts) Steam stops drawing itself as an overlay and the native view jumped down out of the card frame for a moment, although its coordinates did not change (measured every 25 ms). The video is now hidden during that transition (1.6 s) and placed again when it comes back.
+- Window mode: the fit is recomputed every 60 ms instead of 300 ms; opening Steam's menu during a game shrank the free space at once and the frame overflowed by ~20 px for 0.2 s.
+
 ## 0.52.1
 - Mini card + QAM Rail panel (496 px wide): the card was shifted the full panel width and ended off-screen (x = -44). Its right edge now sits next to the panel and it shrinks if it does not fit (measured on the Ally: x 16, 86 %).
 - With QAM Rail open the mini view no longer uses Steam's `hideForModals` (the panel counts as a modal). Checked on the Ally with a game running: the card works (the composite capture shows the video black whenever Steam is drawn as an overlay; that is a limit of the capture, not of MiniTube).

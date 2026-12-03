@@ -66,6 +66,13 @@ const Mini=()=>{
  const [fresh,setFresh]=R.useState(false);
  R.useLayoutEffect(()=>{const T=(window.__bvtr=window.__bvtr||[]);const t0=performance.now();T.push([Math.round(t0),'cambio',ui.mode+' w'+ui.w]);let n=0;const rf=()=>{const el=ref.current;if(el){const r=el.getBoundingClientRect();T.push([Math.round(performance.now()),'tarjeta',[r.x,r.y,r.width,r.height].map(Math.round).join(',')])}if(++n<14)requestAnimationFrame(rf);while(T.length>60)T.shift()};requestAnimationFrame(rf);
   if(bar)return;setFresh(true);const ts=[40,110,200,330,500,800].map(ms=>setTimeout(()=>{window.__bvsync2&&window.__bvsync2()},ms));const t=setTimeout(()=>{window.__bvsync2&&window.__bvsync2();setFresh(false)},280);return()=>{clearTimeout(t);ts.forEach(clearTimeout)}},[ui.mode,ui.w,por]);
+ /* 0.52.2: al cerrarse (o abrirse) un juego, Steam deja de dibujarse como capa y la vista nativa salta (bajaba y se salía del marco)
+  aunque las coordenadas no cambien. Se oculta el vídeo durante la transición y se recoloca al volver. */
+ R.useEffect(()=>{let last=null,t=null,ts=[];const id=setInterval(()=>{let g=null;try{g=((window.SteamUIStore||{}).MainRunningAppID)||0}catch(e){}
+   if(last===null){last=g;return}if(g===last)return;const T=(window.__bvtr=window.__bvtr||[]);T.push([Math.round(performance.now()),'juego',last+'>'+g]);last=g;
+   if(t)clearTimeout(t);ts.forEach(clearTimeout);setFresh(true);ts=[300,700,1100,1500].map(ms=>setTimeout(()=>{window.__bvsync2&&window.__bvsync2()},ms));
+   t=setTimeout(()=>{t=null;window.__bvsync2&&window.__bvsync2();setFresh(false);setTimeout(()=>{window.__bvsync2&&window.__bvsync2()},120)},1600)},150);
+  return()=>{clearInterval(id);if(t)clearTimeout(t);ts.forEach(clearTimeout)}},[]);
  const place=drag?{left:drag.x+'px',top:drag.y+'px'}:Object.assign({},vert==='abajo'?{bottom:M.mb+'px'}:{top:M.m+'px'},horiz==='derecha'?{right:M.m+'px'}:{left:M.m+'px'});
  const qam=(window.__bvqw||0)>0,game=inGame();const ctlOn=!!window.__bvpf||Date.now()<(window.__bvctl||0);const locked=game&&!qam&&!ctlOn&&(M.nivel||1)<2;
  window.__bvfocus=()=>{try{b.m_browserView.SetFocus(true)}catch(e){}};

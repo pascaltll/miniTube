@@ -48,7 +48,7 @@ const Body=(p)=>{
   if(d.style.padding!=='10px')d.style.padding='10px';const m=d.parentElement,ms=getComputedStyle(m),W=w.ownerDocument.defaultView;
   const av=m.clientHeight-parseFloat(ms.paddingTop||0)-parseFloat(ms.paddingBottom||0)-20;
   const hh=Math.max(200,Math.min(Math.round(W.innerHeight*0.84),Math.floor(av)));window.__bvfit=[hh,Math.round(av)];if(root.style.height!==hh+'px')root.style.height=hh+'px'}catch(x){}};
-  const id=setInterval(fit,300);fit();return()=>clearInterval(id)},[]);
+  const id=setInterval(fit,60);fit();return()=>clearInterval(id)},[]);
  const [sw,setSw]=R.useState(0);const sref=R.useRef(null);
  R.useEffect(()=>{const doc=(window.__bvwrap&&window.__bvwrap.ownerDocument)||document;
   const inRoot=t=>{try{return !!(t&&t.closest&&t.closest('[data-ytm-root]'))}catch(e){return false}};
