@@ -68,6 +68,11 @@ def get_dfl():
     S["dfl"] = find_dfl()
     if S["dfl"]:
         S["dfl"].val(PROBE_JS, 20)
+        try:  # 0.53.3: teclado de Steam → teclas directas a la página (ver kb_event)
+            S["dfl"].on_event = on_kb_binding
+            S["dfl"].call("Runtime.addBinding", {"name": "ytminiKb"})
+        except Exception:
+            pass
         log("pestaña de Decky encontrada")
     return S["dfl"]
 
@@ -80,6 +85,79 @@ def view_alive():
         return False
 
 
+_KB_SPECIAL = {"Backspace": ("Backspace", "Backspace", 8), "Enter": ("Enter", "Enter", 13), "Tab": ("Tab", "Tab", 9),
+               "ArrowLeft": ("ArrowLeft", "ArrowLeft", 37), "ArrowUp": ("ArrowUp", "ArrowUp", 38),
+               "ArrowRight": ("ArrowRight", "ArrowRight", 39), "ArrowDown": ("ArrowDown", "ArrowDown", 40)}
+
+
+def kb_event(k):
+    """Puro (probado): tecla del teclado de Steam («a», «Backspace»…) → (key, code, keyCode, text) para Input.dispatchKeyEvent.
+    0.53.3: antes se simulaba con SteamClient.Input, que va al elemento con foco; al tocar el teclado de Steam el foco es de Steam
+    y nada llegaba a YouTube. Por CDP la tecla va directa a la vista, tenga el foco quien lo tenga."""
+    if k in _KB_SPECIAL:
+        key, code, vk = _KB_SPECIAL[k]
+        return key, code, vk, "\r" if k == "Enter" else ""
+    if not isinstance(k, str) or len(k) != 1:
+        return None
+    import unicodedata
+    c = "".join(ch for ch in unicodedata.normalize("NFD", k) if unicodedata.category(ch) != "Mn")
+    if len(c) != 1:
+        return None
+    lo = c.lower()
+    if "a" <= lo <= "z":
+        return c, "Key" + lo.upper(), ord(lo.upper()), c
+    if "0" <= c <= "9":
+        return c, "Digit" + c, ord(c), c
+    if c == " ":
+        return " ", "Space", 32, " "
+    other = {"-": ("Minus", 189), "'": ("Quote", 222), ",": ("Comma", 188), ".": ("Period", 190), "/": ("Slash", 191)}
+    if c in other:
+        return c, other[c][0], other[c][1], c
+    return None
+
+
+def send_key(k):
+    ev = kb_event(k)
+    conn = S["conn"]
+    if not ev or not conn or not conn.alive:
+        return False
+    key, code, vk, text = ev
+    base = {"key": key, "code": code, "windowsVirtualKeyCode": vk, "nativeVirtualKeyCode": vk}
+    down = dict(base, type="keyDown", **({"text": text, "unmodifiedText": text} if text else {}))
+    conn.send("Input.dispatchKeyEvent", down)
+    conn.send("Input.dispatchKeyEvent", dict(base, type="keyUp"))
+    return True
+
+
+def kb_layout(on):
+    """0.53.3: con el teclado de Steam abierto la vista queda baja y ancha, y YouTube TV (16:9 fijo) se encogía con franjas negras.
+    Se le hace creer que tiene una pantalla 16:9 del mismo ancho: se ve la parte de arriba (buscador, sugerencias, letras) a tamaño
+    normal y lo de abajo queda tapado hasta cerrar el teclado."""
+    conn = S["conn"]
+    if not conn or not conn.alive:
+        return
+    try:
+        if on:
+            w = int(conn.val("innerWidth", 2) or 0)
+            if w > 200:
+                conn.call("Emulation.setDeviceMetricsOverride", {"width": w, "height": round(w * 9 / 16), "deviceScaleFactor": 0, "mobile": False}, 3)
+                S["kblayout"] = True
+        elif S.get("kblayout"):
+            conn.call("Emulation.clearDeviceMetricsOverride", {}, 3)
+            S["kblayout"] = False
+    except Exception:
+        pass
+
+
+def on_kb_binding(p):
+    if p.get("name") == "ytminiKb":
+        k = str(p.get("payload", ""))
+        if k == "__kbclosed":
+            kb_layout(False)
+        else:
+            send_key(k)
+
+
 def on_binding(p):
     if p.get("name") == "ytminiCmd":
         CMDQ.put((str(p.get("payload", "")), time.time()))
@@ -87,6 +165,8 @@ def on_binding(p):
 
 def set_mode(m):
     """Modo de los controles dentro de la pagina de YouTube: full | mini | none (solo si botones=pagina)."""
+    if m == "mini":
+        kb_layout(False)
     if load_cfg().get("botones") != "pagina":
         m = "none"
     try:

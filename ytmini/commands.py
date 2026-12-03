@@ -11,7 +11,7 @@ from .core import CFGV, CMDQ, LOCK, REWRITE, S, log, stats
 from . import micbridge
 from .js import QAM_JS, AUDIO_JS, AZUL_JS, BVAPI_JS, BVOPTS_JS, CAL_JS, CLOSE_JS, DESTROY_JS, DIAG_JS, EVT_JS, INSPECT_JS, KB_JS, META_JS, MIC_JS, MINI_GEO_JS, PAGINA_JS, PAUSE_JS, PP_JS, REMOVE_MINI_JS, VOL_JS
 from .metrics import perf
-from .steam import aplicar_calidad, calidad_ventana, ensure_view, get_dfl, grant_mic, mini_js, modal_open, page_js, quitar_tarjeta, set_mode, show_js, view_alive
+from .steam import kb_layout, aplicar_calidad, calidad_ventana, ensure_view, get_dfl, grant_mic, mini_js, modal_open, page_js, quitar_tarjeta, set_mode, show_js, view_alive
 
 
 def cmd_worker():
@@ -44,6 +44,7 @@ def cmd_worker():
             elif c == "kbhide":
                 if get_dfl():
                     S["dfl"].val("(()=>{try{const M=SteamUIStore.m_WindowStore.MainWindowInstance.m_VirtualKeyboardManager;if(window.__bvkbw||M.IsShowingVirtualKeyboard.Value)M.SetVirtualKeyboardHidden();return 1}catch(e){return String(e)}})()", 3)
+                kb_layout(False)
                 log("page: search closed → keyboard hidden")
             elif c == "kb":
                 log("page: Steam keyboard →", do("teclado"))
@@ -254,7 +255,11 @@ def do(cmd):
         if cmd == "bvopts":
             return str(S["dfl"].val(BVOPTS_JS, 6)) if get_dfl() else "ERROR: no Decky"
         if cmd == "teclado":
-            return str(S["dfl"].val(KB_JS, 4)) if get_dfl() else "ERROR: no Decky"
+            if not get_dfl():
+                return "ERROR: no Decky"
+            r = str(S["dfl"].val(KB_JS, 4))
+            kb_layout(True)
+            return r
         if cmd == "audio":
             import subprocess
             res = {}
