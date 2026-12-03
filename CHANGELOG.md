@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.53.2
+- Steam's keyboard opens by itself when YouTube's search opens (its letter grid appears) and closes when leaving it; before it only came up with the ⌨ button, so it looked like typing did not work. Window/fullscreen only. Voice search confirmed by the user with an external mic.
+
 ## 0.53.1
 - Voice search: Steam denies `getUserMedia` inside its web views (NotAllowedError even with the permission «granted»). The page now replaces it with its own stream fed by MiniTube, which records the default microphone with PipeWire (`parec`, 16 kHz mono) only while YouTube listens (max 20 s) and sends it in 100 ms chunks; nothing is stored. If the system mic is muted it is unmuted only while listening and muted again afterwards. Checked on the Ally: YouTube shows «Speak now…», receives audio and stops after ~8 s of silence. On this Ally the built-in digital mic is not exposed by the kernel (no ACP card; only the headset jack input, which is noise when nothing is plugged in), so speech needs a headset, USB or Bluetooth mic — unconfirmed with one.
 - Keyboard button (⌨): Steam's on-screen keyboard typed into Steam's own focused element, so nothing reached YouTube's search. It now opens bound to the MiniTube window with its own `onTextEntered`: every key (letters, digits, space, Backspace, Enter, arrows; accents dropped) is sent to the view as a real key. Checked on the Ally: typed «chavo del ocho» and Enter searched.

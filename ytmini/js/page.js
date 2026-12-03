@@ -80,6 +80,10 @@ const mkBtn=(c,d)=>{const b=document.createElement('div');b.setAttribute('data-c
  b.style.cssText='width:38px;height:38px;border-radius:19px;background:rgba(14,20,27,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);opacity:.9;display:flex;align-items:center;justify-content:center;flex:none';
  b.appendChild(svgIcon(d));return b;};
 const sendCmd=c=>{const L=(window.__ytm.cmdlog=window.__ytm.cmdlog||[]);L.push([c,typeof window.ytminiCmd]);if(L.length>12)L.shift();c=c+'@'+Date.now();if(typeof window.ytminiCmd==='function'){try{window.ytminiCmd(c);return}catch(e){}}console.debug('__ytmcmd__'+c)};
+/* 0.53.2: al entrar en la búsqueda (aparece la rejilla de letras de YouTube) se abre el teclado de Steam ligado a MiniTube,
+ y se cierra al salir. Antes solo salía con el botón ⌨ y parecía que el teclado no funcionaba. Solo en ventana/pantalla completa. */
+(()=>{let was=false;setInterval(()=>{try{const k=document.querySelector('yt-keyboard-key');const on=!!(k&&k.getClientRects().length&&k.getBoundingClientRect().width>0)&&(window.__ytmMode||'none')!=='mini';
+ if(on&&!was)sendCmd('kbauto');else if(!on&&was)sendCmd('kbhide');was=on}catch(e){}},400)})();
 let lastAct=0;
 const inOv=e=>{try{return !!(ov&&e.target&&ov.contains(e.target))}catch(x){return false}};
 const act=e=>{const b=e.target.closest&&e.target.closest('[data-c]');if(!b)return;const now=Date.now();if(now-lastAct<350)return;lastAct=now;

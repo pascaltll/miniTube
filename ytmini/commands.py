@@ -39,6 +39,12 @@ def cmd_worker():
                 micbridge.start(S["conn"], log)
             elif c == "mic:off":
                 log("micrófono: YouTube dejó de escuchar →", micbridge.stop(log))
+            elif c == "kbauto":
+                log("page: search opened → Steam keyboard", do("teclado"))
+            elif c == "kbhide":
+                if get_dfl():
+                    S["dfl"].val("(()=>{try{const M=SteamUIStore.m_WindowStore.MainWindowInstance.m_VirtualKeyboardManager;if(window.__bvkbw||M.IsShowingVirtualKeyboard.Value)M.SetVirtualKeyboardHidden();return 1}catch(e){return String(e)}})()", 3)
+                log("page: search closed → keyboard hidden")
             elif c == "kb":
                 log("page: Steam keyboard →", do("teclado"))
             elif c == "fs":
