@@ -10,7 +10,7 @@ const hid=c=>{if(c==='Backspace')return 42;if(c==='Enter')return 40;if(c==='Tab'
 window.__bvkbn=0;
 tryit('teclado ligado a MiniTube',()=>{if(!M||typeof M.ShowVirtualKeyboard!=='function')throw new Error('sin VirtualKeyboardManager');
  const ref={current:window.__bvwrap||window.__bvmel||null};
- M.ShowVirtualKeyboard(ref,{onTextEntered:(k)=>{window.__bvkbn++;if(typeof window.ytminiKb==='function'){try{window.ytminiKb(String(k));return}catch(e){}}const h=hid(k);if(h)press(h)},/* 0.53.3: directo a la página por CDP (el foco es de Steam) */
+ M.ShowVirtualKeyboard(ref,{onTextEntered:(k)=>{window.__bvkbn++;(window.__bvkblog=window.__bvkblog||[]).push([Date.now()%100000,String(k).length>1?String(k):'c',typeof window.ytminiKb]);if(window.__bvkblog.length>30)window.__bvkblog.shift();if(typeof window.ytminiKb==='function'){try{window.ytminiKb(String(k));return}catch(e){}}const h=hid(k);if(h)press(h)},/* 0.53.3: directo a la página por CDP (el foco es de Steam) */
   onKeyboardNavOut:()=>{},onKeyboardFullyVisible:()=>{}},false);
  /* al cerrarse el teclado, el foco vuelve a la vista */
  if(!window.__bvkbw){window.__bvkbw=setInterval(()=>{try{const v=M.IsShowingVirtualKeyboard&&M.IsShowingVirtualKeyboard.Value;if(v)window.__bvkbseen=1;else if(window.__bvkbseen){window.__bvkbseen=0;clearInterval(window.__bvkbw);window.__bvkbw=null;try{window.ytminiKb&&window.ytminiKb('__kbclosed')}catch(e){}b&&b.m_browserView&&b.m_browserView.SetFocus(true)}}catch(e){}},300)}

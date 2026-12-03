@@ -440,6 +440,7 @@ def do(cmd):
             S["idle_since"] = time.time()
             return "closed"
         if cmd == "stop":
+            S["stopping"] = True  # 0.53.3: que el vigilante no recree la vista (y deje «Loading…» huérfano) antes de salir
             try:
                 try:
                     if S["conn"]:
@@ -527,7 +528,9 @@ def watch():
             S.pop("idle_since", None)
         try:
             with LOCK:
-                if S["conn"] is None or not view_alive():
+                if S.get("stopping"):
+                    pass
+                elif S["conn"] is None or not view_alive():
                     fails += 1
                     if fails == 1 or fails % 6 == 0:
                         err = ensure_view()

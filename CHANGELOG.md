@@ -3,6 +3,7 @@
 ## 0.53.3
 - Typing with Steam's keyboard really reaches YouTube: keys go straight to the view via CDP (`Input.dispatchKeyEvent`) instead of `SteamClient.Input`, which went to whatever had focus — and tapping the keyboard gives focus to Steam, so nothing arrived.
 - While the keyboard is open the view is short and wide and YouTube TV (fixed 16:9) shrank with black bars; now it is told it has a 16:9 screen of the same width, so the search box, suggestions and letters show at normal size (the lower part stays hidden behind the keyboard). Restored when the keyboard closes or on mini.
+- Closing with ✕ could leave Steam stuck on «Loading YouTube TV…»: in the half second before quitting, the watchdog recreated the view and the process then exited. Now nothing recreates the view once stopping.
 
 ## 0.53.2
 - Steam's keyboard opens by itself when YouTube's search opens (its letter grid appears) and closes when leaving it; before it only came up with the ⌨ button, so it looked like typing did not work. Window/fullscreen only. Voice search confirmed by the user with an external mic.

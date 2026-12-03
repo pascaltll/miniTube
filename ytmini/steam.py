@@ -279,6 +279,8 @@ def ensure_view():
         dfl = get_dfl()
     except Exception:
         dfl = None
+    if S.get("stopping"):
+        return "stopping"
     if not dfl:
         return "Steam/Decky is not ready (Big Picture with Decky? CEF on localhost:8080?)"
     dfl.val(PROBE_JS, 20)
