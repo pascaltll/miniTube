@@ -450,6 +450,7 @@ def do(cmd):
                 if S["dfl"]:
                     S["dfl"].val(REMOVE_MINI_JS, 4)
                     S["dfl"].val(DESTROY_JS, 4)
+                quitar_tarjeta()  # 0.53.3: que no quede «Loading YouTube TV…» huérfano
                 if S["conn"]:
                     disarm(S["conn"])
             finally:
